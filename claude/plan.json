@@ -3,16 +3,16 @@
  "unit": "EUR/month",
  "plan": {
   "rente": 368,
-  "sozial": 600,
-  "other": 280,
+  "sozial": 617,
+  "other": 200,
   "rev": 0,
   "fixed": 490,
-  "food": 160,
+  "food": 140,
   "smoke": 300,
-  "server": 100,
-  "disc": 130,
-  "edu": 55,
-  "give": 20,
+  "server": 150,
+  "disc": 100,
+  "edu": 0,
+  "give": 0,
   "raten": 0
  }
 }

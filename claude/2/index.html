@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finance 2027 – Planner v3</title>
+<style>
+:root{--bg:#fafaf7;--card:#fff;--tx:#1d2420;--mu:#68716b;--ac:#1f7a5a;--bad:#b4402f;--wa:#a8741a;--ln:#e3e5df;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121513;--card:#1b201d;--tx:#e8ece8;--mu:#99a39c;--ac:#4cc79b;--bad:#f0806f;--wa:#e0b25a;--ln:#2c332f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121513;--card:#1b201d;--tx:#e8ece8;--mu:#99a39c;--ac:#4cc79b;--bad:#f0806f;--wa:#e0b25a;--ln:#2c332f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:18px 16px 48px}
+h1{font-size:1.6rem;margin:.2em 0}h2{font-size:1.15rem;margin:1.6em 0 .4em}h3{font-size:.95rem;margin:.2em 0 .6em;color:var(--mu)}
+.sub,small{color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin:10px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi b{display:block;font-size:1.35rem}.kpi span{color:var(--mu);font-size:.82rem}
+.ok{color:var(--ac)}.no{color:var(--bad)}.wa{color:var(--wa)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:1fr 92px;gap:6px 10px;align-items:center}
+.grid span small{display:block;font-size:.76rem}
+input,textarea{font:inherit;padding:6px 8px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);width:100%;box-sizing:border-box}
+textarea{font-size:.8rem;min-height:70px}
+button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--ac);background:transparent;color:var(--ac);cursor:pointer;margin:0 6px 6px 0}
+button:hover{background:var(--ac);color:var(--bg)}
+.chart{position:relative;height:250px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;white-space:nowrap}
+td,th{padding:5px 8px;border-bottom:1px solid var(--ln);text-align:right}td:first-child,th:first-child{text-align:left}
+</style></head><body><main>
+<h1>Finance 2027 – Planner v3</h1>
+<p class="sub">Your plan as default. Reference data: test19.ods bookings 1 Jan – 28 Nov 2026 (transfers excluded). Rente for November (368 €) was not booked yet on 28 Nov, so November income is understated by that amount.</p>
+
+<div class="card kpis" id="kpi"></div>
+
+<h2>1. Reality check: is each value in your plan something 2026 has shown?</h2>
+<div class="card scroll"><table id="rc"></table><p id="vd" class="sub" style="margin-bottom:0"></p></div>
+
+<h2>2. Compare scenarios</h2>
+<div class="card scroll"><table id="cmp"></table><small>Yearly results. “Midpoint” = between your plan and 2026 averages. “Run-rate” = 2026 averages (Jan–Nov), Smoke 300, Raten 0.</small></div>
+
+<h2>3. Plan (all values € per month)</h2>
+<div class="card">
+<button onclick="pre('mine')">My plan</button><button onclick="pre('mid')">Midpoint</button><button onclick="pre('mid250')">Midpoint + Smoke 250</button><button onclick="pre('run')">2026 run-rate</button>
+<div class="two">
+<div><h3>Income</h3><div class="grid" id="inI"></div></div>
+<div><h3>Expenses</h3><div class="grid" id="inE"></div><h3 style="margin-top:12px">Start</h3><div class="grid" id="inS"></div></div>
+</div></div>
+
+<div class="two">
+<div class="card"><div class="chart"><canvas id="c1"></canvas></div><small>2026 actual per month vs. 2027 plan</small></div>
+<div class="card"><div class="chart"><canvas id="c2"></canvas></div><small>2027 balance: plan vs. actual (from opening balance)</small></div>
+</div>
+
+<h2>4. Track 2027 against the plan</h2>
+<div class="card">
+<p class="sub" style="margin-top:0">Export the “Konto” sheet as CSV (Datum, Kategorie, VZ-Betrag) and load it. Only 2027 rows count; transfers and cash moves are ignored. Nothing leaves your browser.</p>
+<input type="file" id="f" accept=".csv,.txt,.tsv"> <textarea id="paste" placeholder="…or paste CSV text here"></textarea>
+<button onclick="imp(document.getElementById('paste').value)">Load pasted text</button>
+<div id="msg" class="sub"></div>
+<div class="scroll"><table id="tm"></table></div>
+</div>
+
+<h2>5. Plan as JSON</h2>
+<div class="card"><textarea id="js" readonly></textarea></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const eur=n=>Math.round(n).toLocaleString('en-US')+' €',css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const INC=[['rente','Rente',368,'July 2026 adjustment included'],['sozial','Sozialamt',617,'2026: 618 in 9 of 11 months; Sep 444, Oct 531'],['other','Lohn + Privat + Sonstiges',179,'2026 avg 308, very irregular'],['rev','Server revenue / donations',0,'none since July']];
+const EXP=[['fixed','Fixed costs',500,'rent, Strom, Flatrate, Mobil, Versicherung, Konto, Fahrgeld'],['food','Food',125,'2026 avg 181; Oct 103'],['smoke','Smoke',300,'not in 2026 bookings'],['server','Provider + Meisdata',140,'2026 avg 123'],['disc','Bier, Nonsense, Technik, Essentials…',95,'2026 avg 203; Oct 22'],['edu','Fortbildung + Literatur',0,'2026 avg 44'],['give','Donations given',0,'2026 avg 19'],['raten','Raten',0,'no debts']];
+const P={mine:{},mid:{sozial:610,other:230,food:150,server:130,disc:150,edu:20,give:10},mid250:{sozial:610,other:230,food:150,server:130,disc:150,edu:20,give:10,smoke:250},run:{sozial:602,other:308,fixed:487,food:181,server:123,disc:203,edu:44,give:19}};
+const ACT={"fixed":[802,432,504,501,501,508,128,842,130,504,504],"food":[153,158,209,131,238,298,157,247,149,103,189],"smoke":[0,0,0,0,0,0,0,0,0,0,0],"server":[98,115,141,141,60,113,99,129,140,204,115],"disc":[167,202,159,197,100,180,380,167,154,22,502],"edu":[133,5,23,62,0,0,64,50,212,0,0],"give":[5,3,11,25,0,51,70,32,0,0,0],"raten":[544,188,230,180,208,199,228,241,283,146,39],"rente":[354,354,353,353,353,353,368,368,368,368],"sozial":[622,623,663,633,633,618,618,618,444,531,618],"other":[325,118,194,275,135,272,156,534,339,465,570],"rev":[71,36,37,40,36,36,36,0,0,0,0]};
+const ML=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ek=EXP.map(e=>e[0]),ik=INC.map(e=>e[0]),V={};
+const GR={fixed:['Miete','Strom','Flatrate','Mobilfunk','Versicherung','Kontoführung','Fahrgeld fix','Fahrgeld var','Krankenkasse','Nebenkosten'],food:['Food'],smoke:['Smoke'],server:['Provider','Meisdata'],disc:['Bier','Nonsense','Kaffee home','Kaffee work','Technik','Essentials','Bekl_UW_Schuhe','Körperpflege','Porto','Software','Hygiene'],edu:['Fortbildungen','Fachliteratur','Verlag'],give:['Spenden'],raten:['Raten']};
+const GI={rente:['Rente'],sozial:['Sozialamt'],other:['Lohn','Privat','Sonstiges','Pfand','Fahrgeld'],rev:['Spende teamid','Spende meisdata','reimbursement','Meisdata Umsatz']};
+const MAP={};for(const[g,l]of Object.entries(GR))l.forEach(n=>MAP['A|'+n]=g);for(const[g,l]of Object.entries(GI))l.forEach(n=>MAP['E|'+n]=g);
+function build(id,arr){const el=document.getElementById(id);arr.forEach(([k,l,v,h])=>{V[k]=v;const s=document.createElement('span');s.innerHTML=l+'<small>'+h+'</small>';const i=document.createElement('input');i.type='number';i.id=k;i.value=v;i.oninput=calc;el.append(s,i)})}
+build('inI',INC);build('inE',EXP);build('inS',[['open','Opening balance 1 Jan 2027',700,'bank 594 + savings 120 on 28 Nov, before Rente and December']]);
+try{const s=JSON.parse(localStorage.getItem('f27v3')||'null');if(s)for(const k in s){const e=document.getElementById(k);if(e)e.value=s[k]}}catch(e){}
+const g=k=>+document.getElementById(k).value||0;
+function pre(p){[...INC,...EXP].forEach(([k,,v])=>document.getElementById(k).value=P[p][k]??v);calc()}
+const S1=Object.fromEntries([...INC,...EXP].map(e=>[e[0],e[2]])),S2={...S1,...P.mid},S3={...S1,...P.run};
+const nt=(s,o)=>{const t={...s,...o};return ik.reduce((a,k)=>a+t[k],0)-ek.reduce((a,k)=>a+t[k],0)};
+const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:css('--tx')}}},scales:{x:{ticks:{color:css('--mu')},grid:{color:css('--ln')}},y:{ticks:{color:css('--mu')},grid:{color:css('--ln')}}}};
+const a26e=ML.slice(0,11).map((_,i)=>ek.reduce((a,k)=>a+ACT[k][i],0)),a26i=ML.slice(0,11).map((_,i)=>ik.reduce((a,k)=>a+(ACT[k][i]||0),0));
+const c1=new Chart(document.getElementById('c1'),{type:'line',data:{labels:ML,datasets:[{label:'2026 expenses',data:a26e,borderColor:css('--bad'),tension:.2},{label:'2026 income (Nov without Rente)',data:a26i,borderColor:css('--ac'),tension:.2},{label:'Plan expenses',data:[],borderColor:css('--bad'),borderDash:[6,4],pointRadius:0},{label:'Plan income',data:[],borderColor:css('--ac'),borderDash:[6,4],pointRadius:0}]},options:base});
+const c2=new Chart(document.getElementById('c2'),{type:'line',data:{labels:ML,datasets:[{label:'Plan',data:[],borderColor:css('--ac'),tension:.2},{label:'Actual',data:[],borderColor:'#c9962f',tension:.2}]},options:base});
+let act=null;
+function calc(){
+ const I=ik.reduce((a,k)=>a+g(k),0),X=ek.reduce((a,k)=>a+g(k),0),N=I-X,o=g('open');
+ try{const s={open:o};[...ik,...ek].forEach(k=>s[k]=g(k));localStorage.setItem('f27v3',JSON.stringify(s))}catch(e){}
+ let c=o,mn=o;const pl=[],ac=[];let ca=o;
+ ML.forEach((_,i)=>{c+=N;mn=Math.min(mn,c);pl.push(Math.round(c));if(act&&act.n[i]){ca+=act.i[i]-act.e[i];ac.push(Math.round(ca))}else ac.push(null)});
+ const kp=[[eur(I*12),'Income 2027',''],[eur(X*12),'Expenses 2027',''],[(N>=0?'+':'')+eur(N*12),N>=0?'Result – goal reached ✓':'Result – goal missed','class="'+(N>=0?'ok':'no')+'"'],[eur(g('sozial')-N),'Break-even Sozialamt / month',''],[eur(g('smoke')+N),'Max Smoke / month for break-even',''],[eur(mn),'Lowest balance in 2027',mn<0?'class="no"':'']];
+ document.getElementById('kpi').innerHTML=kp.map(([a,b,k])=>'<div class="kpi"><b '+k+'>'+a+'</b><span>'+b+'</span></div>').join('');
+ c1.data.datasets[2].data=ML.map(()=>X);c1.data.datasets[3].data=ML.map(()=>I);c1.update();
+ c2.data.datasets[0].data=pl;c2.data.datasets[1].data=ac;c2.update();
+ document.getElementById('js').value=JSON.stringify({year:2027,unit:'EUR/month',plan:Object.fromEntries([...ik,...ek].map(k=>[k,g(k)]))},null,1);
+ reality();compare();track(I,X,N);
+}
+function reality(){
+ let h='<tr><th>Block</th><th>Plan</th><th>2026 avg</th><th>Months plan was met</th><th>Verdict</th></tr>',bad=0,warn=0;
+ [...ek,...ik].forEach(k=>{const a=ACT[k],n=a.length,avg=a.reduce((s,x)=>s+x,0)/n,p=g(k),ex=ek.includes(k);
+  let met,v,cl;
+  if(k==='smoke'){met='–';v='new line, no history';cl='wa'}
+  else if(k==='fixed'){met='–';v=p>=avg*.98?'covers the average':'below the average';cl=p>=avg*.98?'ok':'no'}
+  else{const m=a.filter(x=>ex?x<=p:x>=p).length;met=m+' of '+n;const r=m/n;v=r>=.6?'shown':r>=.3?'stretch':'not shown';cl=r>=.6?'ok':r>=.3?'wa':'no';if(r<.3&&ex)bad++;else if(r<.6&&ex)warn++}
+  h+='<tr><td>'+k+'</td><td>'+eur(p)+'</td><td>'+eur(avg)+'</td><td>'+met+'</td><td class="'+cl+'">'+v+'</td></tr>'});
+ document.getElementById('rc').innerHTML=h;
+ document.getElementById('vd').textContent=bad+' expense blocks have been met in fewer than 3 of 11 months and '+warn+' more in fewer than 7. Income values at or below the 2026 average are conservative.';
+}
+function compare(){
+ const cl=v=>'<td class="'+(v>=0?'ok':'no')+'">'+(v>=0?'+':'')+eur(v)+'</td>',SC=[['My plan',S1],['Midpoint',S2],['Run-rate',S3]];
+ const ST=[['Sozialamt 531 (Oct level)',{sozial:531}],['Food 181 + discretionary 203 (2026 avg)',{food:181,disc:203}],['Both',{sozial:531,food:181,disc:203}]];
+ let h='<tr><th>Yearly result</th>'+SC.map(s=>'<th>'+s[0]+'</th>').join('')+'</tr>';
+ h+='<tr><td>As planned</td>'+SC.map(s=>cl(nt(s[1])*12)).join('')+'</tr>';
+ ST.forEach(([l,o])=>h+='<tr><td>Stress: '+l+'</td>'+SC.map(s=>cl(nt(s[1],o)*12)).join('')+'</tr>');
+ h+='<tr><td>Break-even Sozialamt / month</td>'+SC.map(s=>'<td>'+eur(s[1].sozial-nt(s[1]))+'</td>').join('')+'</tr>';
+ h+='<tr><td>Max Smoke / month for break-even</td>'+SC.map(s=>'<td>'+eur(s[1].smoke+nt(s[1]))+'</td>').join('')+'</tr>';
+ document.getElementById('cmp').innerHTML=h;
+}
+function track(I,X,N){
+ let h='<tr><th>Month</th><th>Plan exp.</th><th>Actual exp.</th><th>Plan inc.</th><th>Actual inc.</th><th>Plan result</th><th>Actual result</th><th>Status</th></tr>';
+ ML.forEach((m,i)=>{const has=act&&act.n[i];let st='',ar='',ae='',ai='';
+  if(has){ae=eur(act.e[i]);ai=eur(act.i[i]);const r=act.i[i]-act.e[i];ar=eur(r);st=r-N>=-100?'<span class="ok">on plan</span>':'<span class="no">freeze Nonsense/Technik</span>'}
+  h+='<tr><td>'+m+'</td><td>'+eur(X)+'</td><td>'+ae+'</td><td>'+eur(I)+'</td><td>'+ai+'</td><td>'+eur(N)+'</td><td>'+ar+'</td><td>'+st+'</td></tr>'});
+ document.getElementById('tm').innerHTML=h}
+function splitL(l,d){const o=[];let c='',q=false;for(const ch of l){if(ch=='"')q=!q;else if(ch==d&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o}
+function num(s){s=(s||'').replace(/[\s€"]/g,'');if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'').replace(',','.');else if(s.includes(','))s=s.replace(',','.');return parseFloat(s)}
+function imp(txt){
+ const L=txt.split(/\r?\n/).filter(x=>x.trim());if(L.length<2){msg('No data found.');return}
+ const d=[';','\t',','].sort((a,b)=>L[0].split(b).length-L[0].split(a).length)[0],H=splitL(L[0],d).map(x=>x.trim().toLowerCase());
+ const iD=H.findIndex(x=>/datum|date/.test(x)),iK=H.findIndex(x=>/kategorie|category/.test(x));let iV=H.findIndex(x=>/vz/.test(x));const sg=iV>=0;if(!sg)iV=H.findIndex(x=>/betrag|amount/.test(x));
+ if(iD<0||iK<0||iV<0){msg('Need columns Datum, Kategorie and VZ-Betrag (or Betrag).');return}
+ const a={e:Array(12).fill(0),i:Array(12).fill(0),n:Array(12).fill(0)};let used=0,skip=0;
+ for(const l of L.slice(1)){const c=splitL(l,d),ds=c[iD]||'';let y,m,r=ds.match(/(\d{4})-(\d{2})-(\d{2})/);if(r){y=+r[1];m=+r[2]}else if(r=ds.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/)){y=+r[3];m=+r[2]}else continue;
+  if(y!==2027)continue;const k=(c[iK]||'').trim(),t=k[0],nm=k.replace(/^[AEG]\s*[–-]\s*/,'');let v=num(c[iV]);if(isNaN(v))continue;if(!sg)v=t==='A'?-Math.abs(v):Math.abs(v);
+  if(!MAP[t+'|'+nm]){skip++;continue}used++;const i=m-1;a.n[i]=1;if(t==='A')a.e[i]+=Math.abs(v);else a.i[i]+=v}
+ act=a;msg(used?used+' bookings from 2027 loaded ('+skip+' ignored: transfers/unknown categories).':'No 2027 bookings in this file yet.');calc()}
+function msg(s){document.getElementById('msg').textContent=s}
+document.getElementById('f').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(imp)};
+calc();
+</script></main></body></html>
