@@ -10,8 +10,8 @@ Germany
 
 Technical Details
 
-Version: Pivot 1.8.2
-mashlib 3.0.0
+Version: Pivot 1.9.2
+mashlib 3.1.2
 Host System: Virtual Server, Containervirtualization
 OS: Debian 12.13, Kernel 6.1.99-1 (2024-07-15) x86_64
 Hardware: 1 vCore, 2GB RAM, 40GB SSD
