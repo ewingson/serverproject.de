@@ -10,11 +10,11 @@ Germany
 
 Technical Details
 
-Version: CSS 7.2.0
-mashlib 2.2.2
+Version: CSS 7.3.1
+mashlib 3.1.2
 Host System: Virtual Server, Containervirtualization
-OS: Debian 10.13, Kernel 4.19.316-1 (2024-06-25) x86_64
-Hardware: 2 vCores, 2GB RAM, 100GB SSD
+OS: Debian 13.8, Kernel 6.12.74+deb13+1-amd64
+Hardware: 4 vCores, 8GB RAM, 200GB SSD
 SSL handled by letsencrypt.org
 allowed Quota: 50 MB
 Server location: Strasbourg
