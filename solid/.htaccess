@@ -1,0 +1,8 @@
+
+RewriteEngine on
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-SSL} !on
+RewriteCond %{HTTP_HOST} ^solidontrixie\.net$ [OR]
+RewriteCond %{HTTP_HOST} ^www\.solidontrixie\.net$
+RewriteRule ^(.*)$ "https\:\/\/solidontrixie\.net\/$1" [R=301,L]
+
