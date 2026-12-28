@@ -10,7 +10,7 @@ Germany
 
 Technical Details
 
-Version: NSS 6.0.0
+Version: NSS 6.1.0
 mashlib 3.1.2
 Host System: Virtual Server, Containervirtualization
 OS: Debian 13.8, Kernel 6.12.74+deb13+1-amd64
