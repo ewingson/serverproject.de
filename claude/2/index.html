@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Finance 2027 – Planner v3</title>
+<title>Finance 2027 – Planner v4</title>
 <style>
 :root{--bg:#fafaf7;--card:#fff;--tx:#1d2420;--mu:#68716b;--ac:#1f7a5a;--bad:#b4402f;--wa:#a8741a;--ln:#e3e5df;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121513;--card:#1b201d;--tx:#e8ece8;--mu:#99a39c;--ac:#4cc79b;--bad:#f0806f;--wa:#e0b25a;--ln:#2c332f;color-scheme:dark}}
@@ -26,20 +26,20 @@ button:hover{background:var(--ac);color:var(--bg)}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;white-space:nowrap}
 td,th{padding:5px 8px;border-bottom:1px solid var(--ln);text-align:right}td:first-child,th:first-child{text-align:left}
 </style></head><body><main>
-<h1>Finance 2027 – Planner v3</h1>
-<p class="sub">Your plan as default. Reference data: test19.ods bookings 1 Jan – 28 Nov 2026 (transfers excluded). Rente for November (368 €) was not booked yet on 28 Nov, so November income is understated by that amount.</p>
+<h1>Finance 2027 – Planner v4</h1>
+<p class="sub">Your plan as default. Reference data: test19.ods bookings 1 Jan – 30 Dec 2026, complete year (transfers excluded).</p>
 
 <div class="card kpis" id="kpi"></div>
 
 <h2>1. Reality check: is each value in your plan something 2026 has shown?</h2>
 <div class="card scroll"><table id="rc"></table><p id="vd" class="sub" style="margin-bottom:0"></p></div>
 
-<h2>2. Compare scenarios</h2>
-<div class="card scroll"><table id="cmp"></table><small>Yearly results. “Midpoint” = between your plan and 2026 averages. “Run-rate” = 2026 averages (Jan–Nov), Smoke 300, Raten 0.</small></div>
+<h2>2. Compare four scenarios</h2>
+<div class="card scroll"><table id="cmp"></table><small>Yearly results. My plan: Smoke 320, Sozialamt 620, Lohn 92. Optimistic: Smoke 280, Privat 110, food and Technik consolidated. Run-rate 2026: booked averages (Smoke = the two booked months Nov–Dec, Raten 0). Midpoint: average of the other three.</small></div>
 
 <h2>3. Plan (all values € per month)</h2>
 <div class="card">
-<button onclick="pre('mine')">My plan</button><button onclick="pre('mid')">Midpoint</button><button onclick="pre('mid250')">Midpoint + Smoke 250</button><button onclick="pre('run')">2026 run-rate</button>
+<button onclick="pre('mine')">My plan</button><button onclick="pre('mid')">Midpoint</button><button onclick="pre('opt')">Optimistic</button><button onclick="pre('run')">2026 run-rate</button>
 <div class="two">
 <div><h3>Income</h3><div class="grid" id="inI"></div></div>
 <div><h3>Expenses</h3><div class="grid" id="inE"></div><h3 style="margin-top:12px">Start</h3><div class="grid" id="inS"></div></div>
@@ -65,30 +65,32 @@ td,th{padding:5px 8px;border-bottom:1px solid var(--ln);text-align:right}td:firs
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
 const eur=n=>Math.round(n).toLocaleString('en-US')+' €',css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const INC=[['rente','Rente',368,'July 2026 adjustment included'],['sozial','Sozialamt',617,'2026: 618 in 9 of 11 months; Sep 444, Oct 531'],['other','Lohn + Privat + Sonstiges',179,'2026 avg 308, very irregular'],['rev','Server revenue / donations',0,'none since July']];
-const EXP=[['fixed','Fixed costs',500,'rent, Strom, Flatrate, Mobil, Versicherung, Konto, Fahrgeld'],['food','Food',125,'2026 avg 181; Oct 103'],['smoke','Smoke',300,'not in 2026 bookings'],['server','Provider + Meisdata',140,'2026 avg 123'],['disc','Bier, Nonsense, Technik, Essentials…',95,'2026 avg 203; Oct 22'],['edu','Fortbildung + Literatur',0,'2026 avg 44'],['give','Donations given',0,'2026 avg 19'],['raten','Raten',0,'no debts']];
-const P={mine:{},mid:{sozial:610,other:230,food:150,server:130,disc:150,edu:20,give:10},mid250:{sozial:610,other:230,food:150,server:130,disc:150,edu:20,give:10,smoke:250},run:{sozial:602,other:308,fixed:487,food:181,server:123,disc:203,edu:44,give:19}};
-const ACT={"fixed":[802,432,504,501,501,508,128,842,130,504,504],"food":[153,158,209,131,238,298,157,247,149,103,189],"smoke":[0,0,0,0,0,0,0,0,0,0,0],"server":[98,115,141,141,60,113,99,129,140,204,115],"disc":[167,202,159,197,100,180,380,167,154,22,502],"edu":[133,5,23,62,0,0,64,50,212,0,0],"give":[5,3,11,25,0,51,70,32,0,0,0],"raten":[544,188,230,180,208,199,228,241,283,146,39],"rente":[354,354,353,353,353,353,368,368,368,368],"sozial":[622,623,663,633,633,618,618,618,444,531,618],"other":[325,118,194,275,135,272,156,534,339,465,570],"rev":[71,36,37,40,36,36,36,0,0,0,0]};
+const INC=[['rente','Rente',368,'Dec 2026: 368.06'],['sozial','Sozialamt',620,'Dec 2026: 620.38; Sep 444, Oct 531'],['other','Lohn + Privat + Sonstiges',179,'Lohn 92 + Privat/Sonstiges 87; 2026 Privat/Sonstiges avg 154'],['rev','Server revenue / donations',0,'none since July']];
+const EXP=[['fixed','Fixed costs',500,'rent, Strom, Flatrate, Mobil, Versicherung, Konto, Fahrgeld; 2026 avg 491'],['food','Food',125,'2026 avg 186; Oct 103'],['smoke','Smoke',320,'booked only Nov 186, Dec 155'],['server','Provider + Meisdata',140,'2026 avg 120'],['disc','Bier, Nonsense, Technik, Essentials…',95,'2026 avg 198; Oct 22, Dec 81'],['edu','Fortbildung + Literatur',0,'2026 avg 46'],['give','Donations given',0,'2026 avg 18'],['raten','Raten',0,'no debts; last 39 € in Nov']];
+const P={mine:{},opt:{other:202,smoke:280,food:120,server:130,disc:90},run:{other:246,fixed:491,food:186,smoke:170,server:120,disc:198,edu:46,give:18}};
+const ACT={"fixed":[802,432,504,501,501,508,128,842,130,504,519,516],"food":[153,158,209,131,238,298,157,247,149,103,217,172],"smoke":[0,0,0,0,0,0,0,0,0,0,186,155],"server":[98,115,141,141,60,113,99,129,140,204,115,89],"disc":[167,202,159,197,100,180,380,167,154,22,571,81],"edu":[133,5,23,62,0,0,64,50,212,0,0,0],"give":[5,3,11,25,0,51,70,32,0,0,0,19],"raten":[544,188,230,180,208,199,228,241,283,146,39,0],"rente":[354,354,353,353,353,353,368,368,368,368,368,368],"sozial":[622,623,663,633,633,618,618,618,444,531,618,620],"other":[325,118,194,275,135,272,156,534,339,465,570,232],"rev":[71,36,37,40,36,36,36,0,0,0,0,0]};
+const LOH=[107,107,99,132,132,132,132,132,132,307,219,132],PRV=[218,11,95,143,3,140,24,402,207,158,351,100],LOHN=92;
 const ML=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ek=EXP.map(e=>e[0]),ik=INC.map(e=>e[0]),V={};
 const GR={fixed:['Miete','Strom','Flatrate','Mobilfunk','Versicherung','Kontoführung','Fahrgeld fix','Fahrgeld var','Krankenkasse','Nebenkosten'],food:['Food'],smoke:['Smoke'],server:['Provider','Meisdata'],disc:['Bier','Nonsense','Kaffee home','Kaffee work','Technik','Essentials','Bekl_UW_Schuhe','Körperpflege','Porto','Software','Hygiene'],edu:['Fortbildungen','Fachliteratur','Verlag'],give:['Spenden'],raten:['Raten']};
 const GI={rente:['Rente'],sozial:['Sozialamt'],other:['Lohn','Privat','Sonstiges','Pfand','Fahrgeld'],rev:['Spende teamid','Spende meisdata','reimbursement','Meisdata Umsatz']};
 const MAP={};for(const[g,l]of Object.entries(GR))l.forEach(n=>MAP['A|'+n]=g);for(const[g,l]of Object.entries(GI))l.forEach(n=>MAP['E|'+n]=g);
 function build(id,arr){const el=document.getElementById(id);arr.forEach(([k,l,v,h])=>{V[k]=v;const s=document.createElement('span');s.innerHTML=l+'<small>'+h+'</small>';const i=document.createElement('input');i.type='number';i.id=k;i.value=v;i.oninput=calc;el.append(s,i)})}
-build('inI',INC);build('inE',EXP);build('inS',[['open','Opening balance 1 Jan 2027',700,'bank 594 + savings 120 on 28 Nov, before Rente and December']]);
-try{const s=JSON.parse(localStorage.getItem('f27v3')||'null');if(s)for(const k in s){const e=document.getElementById(k);if(e)e.value=s[k]}}catch(e){}
+build('inI',INC);build('inE',EXP);build('inS',[['open','Opening balance 1 Jan 2027',973,'bank 815 + savings 139 + cash 17 on 30 Dec 2026']]);
+try{const s=JSON.parse(localStorage.getItem('f27v4')||'null');if(s)for(const k in s){const e=document.getElementById(k);if(e)e.value=s[k]}}catch(e){}
 const g=k=>+document.getElementById(k).value||0;
 function pre(p){[...INC,...EXP].forEach(([k,,v])=>document.getElementById(k).value=P[p][k]??v);calc()}
-const S1=Object.fromEntries([...INC,...EXP].map(e=>[e[0],e[2]])),S2={...S1,...P.mid},S3={...S1,...P.run};
+const S1=Object.fromEntries([...INC,...EXP].map(e=>[e[0],e[2]])),SO={...S1,...P.opt},SR={...S1,...P.run};
+P.mid=Object.fromEntries(Object.keys(S1).map(k=>[k,Math.round((S1[k]+SO[k]+SR[k])/3)]));const SM={...S1,...P.mid};
 const nt=(s,o)=>{const t={...s,...o};return ik.reduce((a,k)=>a+t[k],0)-ek.reduce((a,k)=>a+t[k],0)};
 const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:css('--tx')}}},scales:{x:{ticks:{color:css('--mu')},grid:{color:css('--ln')}},y:{ticks:{color:css('--mu')},grid:{color:css('--ln')}}}};
-const a26e=ML.slice(0,11).map((_,i)=>ek.reduce((a,k)=>a+ACT[k][i],0)),a26i=ML.slice(0,11).map((_,i)=>ik.reduce((a,k)=>a+(ACT[k][i]||0),0));
-const c1=new Chart(document.getElementById('c1'),{type:'line',data:{labels:ML,datasets:[{label:'2026 expenses',data:a26e,borderColor:css('--bad'),tension:.2},{label:'2026 income (Nov without Rente)',data:a26i,borderColor:css('--ac'),tension:.2},{label:'Plan expenses',data:[],borderColor:css('--bad'),borderDash:[6,4],pointRadius:0},{label:'Plan income',data:[],borderColor:css('--ac'),borderDash:[6,4],pointRadius:0}]},options:base});
+const a26e=ML.map((_,i)=>ek.reduce((a,k)=>a+ACT[k][i],0)),a26i=ML.map((_,i)=>ik.reduce((a,k)=>a+(ACT[k][i]||0),0));
+const c1=new Chart(document.getElementById('c1'),{type:'line',data:{labels:ML,datasets:[{label:'2026 expenses',data:a26e,borderColor:css('--bad'),tension:.2},{label:'2026 income',data:a26i,borderColor:css('--ac'),tension:.2},{label:'Plan expenses',data:[],borderColor:css('--bad'),borderDash:[6,4],pointRadius:0},{label:'Plan income',data:[],borderColor:css('--ac'),borderDash:[6,4],pointRadius:0}]},options:base});
 const c2=new Chart(document.getElementById('c2'),{type:'line',data:{labels:ML,datasets:[{label:'Plan',data:[],borderColor:css('--ac'),tension:.2},{label:'Actual',data:[],borderColor:'#c9962f',tension:.2}]},options:base});
 let act=null;
 function calc(){
  const I=ik.reduce((a,k)=>a+g(k),0),X=ek.reduce((a,k)=>a+g(k),0),N=I-X,o=g('open');
- try{const s={open:o};[...ik,...ek].forEach(k=>s[k]=g(k));localStorage.setItem('f27v3',JSON.stringify(s))}catch(e){}
+ try{const s={open:o};[...ik,...ek].forEach(k=>s[k]=g(k));localStorage.setItem('f27v4',JSON.stringify(s))}catch(e){}
  let c=o,mn=o;const pl=[],ac=[];let ca=o;
  ML.forEach((_,i)=>{c+=N;mn=Math.min(mn,c);pl.push(Math.round(c));if(act&&act.n[i]){ca+=act.i[i]-act.e[i];ac.push(Math.round(ca))}else ac.push(null)});
  const kp=[[eur(I*12),'Income 2027',''],[eur(X*12),'Expenses 2027',''],[(N>=0?'+':'')+eur(N*12),N>=0?'Result – goal reached ✓':'Result – goal missed','class="'+(N>=0?'ok':'no')+'"'],[eur(g('sozial')-N),'Break-even Sozialamt / month',''],[eur(g('smoke')+N),'Max Smoke / month for break-even',''],[eur(mn),'Lowest balance in 2027',mn<0?'class="no"':'']];
@@ -99,22 +101,26 @@ function calc(){
  reality();compare();track(I,X,N);
 }
 function reality(){
- let h='<tr><th>Block</th><th>Plan</th><th>2026 avg</th><th>Months plan was met</th><th>Verdict</th></tr>',bad=0,warn=0;
- [...ek,...ik].forEach(k=>{const a=ACT[k],n=a.length,avg=a.reduce((s,x)=>s+x,0)/n,p=g(k),ex=ek.includes(k);
-  let met,v,cl;
-  if(k==='smoke'){met='–';v='new line, no history';cl='wa'}
+ const T=.01;let h='<tr><th>Block</th><th>Plan</th><th>2026 avg</th><th>Months plan was met</th><th>Verdict</th></tr>',bad=0,warn=0;
+ const rows=[...ek,...ik].map(k=>[k,g(k),ACT[k],ek.includes(k)]);
+ rows.push(['– Lohn part of other',LOHN,LOH,false],['– Privat + Sonstiges part',g('other')-LOHN,PRV,false]);
+ rows.forEach(([k,p,a,ex])=>{const n=a.length,avg=a.reduce((s,x)=>s+x,0)/n;let met,v,cl,av=avg;
+  if(k==='smoke'){const b=a.filter(x=>x>0);av=b.reduce((s,x)=>s+x,0)/b.length;met=b.length+' of '+n+' booked';v=p>av*1.1?'plan above booked level':'in line';cl='wa'}
   else if(k==='fixed'){met='–';v=p>=avg*.98?'covers the average':'below the average';cl=p>=avg*.98?'ok':'no'}
-  else{const m=a.filter(x=>ex?x<=p:x>=p).length;met=m+' of '+n;const r=m/n;v=r>=.6?'shown':r>=.3?'stretch':'not shown';cl=r>=.6?'ok':r>=.3?'wa':'no';if(r<.3&&ex)bad++;else if(r<.6&&ex)warn++}
-  h+='<tr><td>'+k+'</td><td>'+eur(p)+'</td><td>'+eur(avg)+'</td><td>'+met+'</td><td class="'+cl+'">'+v+'</td></tr>'});
+  else{const m=a.filter(x=>ex?x<=p*(1+T):x>=p*(1-T)).length;met=m+' of '+n;const r=m/n;v=r>=.6?'shown':r>=.3?'stretch':'not shown';cl=r>=.6?'ok':r>=.3?'wa':'no';if(ek.includes(k)){if(r<.3)bad++;else if(r<.6)warn++}}
+  h+='<tr><td>'+k+'</td><td>'+eur(p)+'</td><td>'+eur(av)+(k==='smoke'?' (Nov–Dec)':'')+'</td><td>'+met+'</td><td class="'+cl+'">'+v+'</td></tr>'});
  document.getElementById('rc').innerHTML=h;
- document.getElementById('vd').textContent=bad+' expense blocks have been met in fewer than 3 of 11 months and '+warn+' more in fewer than 7. Income values at or below the 2026 average are conservative.';
+ const tot=ks=>ks.reduce((s,k)=>s+ACT[k].reduce((a,x)=>a+x,0),0),TI=tot(ik),TE=tot(ek);
+ document.getElementById('vd').textContent='Full year 2026: income '+eur(TI)+', expenses '+eur(TE)+' (of which Raten '+eur(tot(['raten']))+'), result '+eur(TI-TE)+'. '+bad+' expense blocks were met in fewer than 4 of 12 months and '+warn+' more in fewer than 8 (1 % tolerance). Income values at or below the 2026 average are conservative.';
 }
 function compare(){
- const cl=v=>'<td class="'+(v>=0?'ok':'no')+'">'+(v>=0?'+':'')+eur(v)+'</td>',SC=[['My plan',S1],['Midpoint',S2],['Run-rate',S3]];
- const ST=[['Sozialamt 531 (Oct level)',{sozial:531}],['Food 181 + discretionary 203 (2026 avg)',{food:181,disc:203}],['Both',{sozial:531,food:181,disc:203}]];
- let h='<tr><th>Yearly result</th>'+SC.map(s=>'<th>'+s[0]+'</th>').join('')+'</tr>';
- h+='<tr><td>As planned</td>'+SC.map(s=>cl(nt(s[1])*12)).join('')+'</tr>';
- ST.forEach(([l,o])=>h+='<tr><td>Stress: '+l+'</td>'+SC.map(s=>cl(nt(s[1],o)*12)).join('')+'</tr>');
+ const cl=v=>'<td class="'+(v>=0?'ok':'no')+'">'+(v>=0?'+':'')+eur(v)+'</td>',SC=[['My plan',S1],['Midpoint',SM],['Optimistic',SO],['Run-rate 2026',SR]];
+ const ST=[['Sozialamt 531 (Oct level)',{sozial:531}],['Food 186 + discretionary 198 (2026 avg)',{food:186,disc:198}],['Smoke 320 (plan level)',{smoke:320}],['All three',{sozial:531,food:186,disc:198,smoke:320}]];
+ let h='<tr><th>Scenario</th>'+SC.map(s=>'<th>'+s[0]+'</th>').join('')+'</tr>';
+ h+='<tr><td>Smoke / month</td>'+SC.map(s=>'<td>'+eur(s[1].smoke)+'</td>').join('')+'</tr>';
+ h+='<tr><td>Result per month</td>'+SC.map(s=>cl(nt(s[1]))).join('')+'</tr>';
+ h+='<tr><td>Result per year</td>'+SC.map(s=>cl(nt(s[1])*12)).join('')+'</tr>';
+ ST.forEach(([l,o])=>h+='<tr><td>Stress: '+l+' (per year)</td>'+SC.map(s=>cl(nt(s[1],o)*12)).join('')+'</tr>');
  h+='<tr><td>Break-even Sozialamt / month</td>'+SC.map(s=>'<td>'+eur(s[1].sozial-nt(s[1]))+'</td>').join('')+'</tr>';
  h+='<tr><td>Max Smoke / month for break-even</td>'+SC.map(s=>'<td>'+eur(s[1].smoke+nt(s[1]))+'</td>').join('')+'</tr>';
  document.getElementById('cmp').innerHTML=h;
