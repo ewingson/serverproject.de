@@ -1257,6 +1257,11 @@ async function loadData(){
               }
             );
 
+          /* 404 = keine Beobachtungen für diesen Zeitraum */
+          if(response.status===404){
+            return {code,data:[]};
+          }
+
           if(!response.ok){
 
             throw new Error(
@@ -1271,14 +1276,6 @@ async function loadData(){
           const parsed =
             parseECBCSV(csv);
 
-          if(!parsed.length){
-
-            throw new Error(
-              `${code}: keine Daten gefunden`
-            );
-
-          }
-
           return {
             code,
             data:parsed
@@ -1287,6 +1284,26 @@ async function loadData(){
         })
 
       );
+
+
+    /*
+      Jahresanfang: Für das laufende Jahr gibt es noch
+      keine Kurse -> Vorjahr laden.
+    */
+
+    const noDataYet =
+      results.every(r=>
+        r.status==="fulfilled" &&
+        !r.value.data.length
+      );
+
+    if(noDataYet && year===currentYear){
+
+      yearSelect.value=year-1;
+
+      return await loadData();
+
+    }
 
 
     const failed=[];
